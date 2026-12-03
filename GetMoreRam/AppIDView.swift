@@ -38,7 +38,7 @@ struct AppIDEditView: View {
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(14)
-                        .liquidGlassCard(cornerRadius: 18, borderOpacity: 0.10)
+                        .liquidGlassCard(cornerRadius: 18, borderOpacity: 0.10, shadow: false)
 
                         Button {
                             Task { await addIncreasedMemoryLimit() }
@@ -71,7 +71,7 @@ struct AppIDEditView: View {
                             .textSelection(.enabled)
                             .frame(maxWidth: .infinity, minHeight: 72, alignment: .topLeading)
                             .padding(14)
-                            .liquidGlassCard(cornerRadius: 18, borderOpacity: 0.10)
+                            .liquidGlassCard(cornerRadius: 18, borderOpacity: 0.10, shadow: false)
                     }
                     .padding(18)
                     .liquidGlassCard(cornerRadius: 28)
@@ -160,7 +160,7 @@ struct AppIDView: View {
                                         }
                                         .padding(14)
                                         .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
-                                        .liquidGlassCard(cornerRadius: 22, borderOpacity: 0.11)
+                                        .liquidGlassCard(cornerRadius: 22, borderOpacity: 0.11, shadow: false)
                                     }
                                     .buttonStyle(.plain)
                                 }

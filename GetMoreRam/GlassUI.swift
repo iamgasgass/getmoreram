@@ -28,16 +28,11 @@ struct AppGlassBackground: View {
                     endPoint: .bottomTrailing
                 )
 
-                Circle()
-                    .fill(Color(red: 0.72, green: 0.78, blue: 0.86).opacity(0.045))
-                    .frame(width: proxy.size.width * 0.78)
-                    .blur(radius: 100)
+                SoftGlow(color: Color(red: 0.72, green: 0.78, blue: 0.86).opacity(0.045),
+                         diameter: proxy.size.width * 0.78, blur: 100)
                     .offset(x: proxy.size.width * 0.42, y: -proxy.size.height * 0.34)
 
-                Circle()
-                    .fill(Color.white.opacity(0.022))
-                    .frame(width: proxy.size.width * 0.66)
-                    .blur(radius: 90)
+                SoftGlow(color: Color.white.opacity(0.022), diameter: proxy.size.width * 0.66, blur: 90)
                     .offset(x: -proxy.size.width * 0.50, y: proxy.size.height * 0.10)
 
                 LinearGradient(
@@ -48,8 +43,40 @@ struct AppGlassBackground: View {
             }
             .frame(width: proxy.size.width, height: proxy.size.height)
         }
+        // Static backdrop: rasterized into a single texture instead of
+        // recompositing its layers every frame (navigation push/pop, scrolling).
+        .drawingGroup()
         .ignoresSafeArea()
+        .allowsHitTesting(false)
         .accessibilityHidden(true)
+    }
+}
+
+/// Soft glow: same look as a blurred circle (`blur`), but drawn with a radial
+/// gradient, which avoids the expensive Gaussian blur filter.
+private struct SoftGlow: View {
+    let color: Color
+    let diameter: CGFloat
+    let blur: CGFloat
+
+    var body: some View {
+        let r = diameter / 2
+        let outer = r + blur * 1.4
+        // Layout size stays that of the original circle; the glow overflows like the blur did.
+        Color.clear
+            .frame(width: diameter, height: diameter)
+            .overlay {
+                RadialGradient(
+                    stops: [
+                        .init(color: color, location: 0),
+                        .init(color: color, location: max(0, (r - blur) / outer)),
+                        .init(color: color.opacity(0.5), location: r / outer),
+                        .init(color: color.opacity(0), location: 1),
+                    ],
+                    center: .center, startRadius: 0, endRadius: outer
+                )
+                .frame(width: outer * 2, height: outer * 2)
+            }
     }
 }
 
@@ -111,11 +138,20 @@ struct GlassIconBadge: View {
 private struct LiquidGlassCardModifier: ViewModifier {
     var cornerRadius: CGFloat
     var borderOpacity: Double
+    var shadow: Bool
 
     func body(content: Content) -> some View {
+        if shadow {
+            card(content).shadow(color: .black.opacity(0.18), radius: 18, x: 0, y: 9)
+        } else {
+            card(content)
+        }
+    }
+
+    private func card(_ content: Content) -> some View {
         let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
 
-        content
+        return content
             .background {
                 if #available(iOS 26.0, *) {
                     shape.fill(Color.clear).glassEffect(.regular, in: shape)
@@ -126,15 +162,16 @@ private struct LiquidGlassCardModifier: ViewModifier {
             .overlay {
                 shape.strokeBorder(Color.white.opacity(borderOpacity), lineWidth: 0.8)
             }
-            .shadow(color: .black.opacity(0.18), radius: 18, x: 0, y: 9)
     }
 }
 
 extension View {
     /// Uses real system Liquid Glass on iOS 26 and a subtle material surface on
     /// earlier systems. The shape follows the card's bounds.
-    func liquidGlassCard(cornerRadius: CGFloat = 26, borderOpacity: Double = 0.14) -> some View {
-        modifier(LiquidGlassCardModifier(cornerRadius: cornerRadius, borderOpacity: borderOpacity))
+    /// Pass `shadow: false` for repeated rows and inner insets: every element's
+    /// blurred shadow is rendered offscreen and is the main cause of scroll stutter.
+    func liquidGlassCard(cornerRadius: CGFloat = 26, borderOpacity: Double = 0.14, shadow: Bool = true) -> some View {
+        modifier(LiquidGlassCardModifier(cornerRadius: cornerRadius, borderOpacity: borderOpacity, shadow: shadow))
     }
 }
 
@@ -184,7 +221,7 @@ struct GlassTextFieldSurface<Content: View>: View {
             .padding(.horizontal, 14)
             .padding(.vertical, 12)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .liquidGlassCard(cornerRadius: 17, borderOpacity: 0.11)
+            .liquidGlassCard(cornerRadius: 17, borderOpacity: 0.11, shadow: false)
     }
 }
 

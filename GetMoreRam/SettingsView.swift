@@ -252,7 +252,7 @@ struct SettingsView: View {
                                 }
                             }
                             .accessibilityLabel("Custom Anisette Client Info")
-                            .liquidGlassCard(cornerRadius: 18, borderOpacity: 0.11)
+                            .liquidGlassCard(cornerRadius: 18, borderOpacity: 0.11, shadow: false)
                     }
                     .transition(.opacity.combined(with: .move(edge: .top)))
                 }
@@ -534,7 +534,7 @@ struct SettingsView: View {
                                 .padding(14)
                                 .frame(maxWidth: .infinity, alignment: .leading)
                                 .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
-                                .liquidGlassCard(cornerRadius: 22)
+                                .liquidGlassCard(cornerRadius: 22, shadow: false)
                             }
                             .buttonStyle(.plain)
                         }
